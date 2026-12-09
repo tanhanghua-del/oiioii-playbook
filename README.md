@@ -82,7 +82,7 @@ git clone https://github.com/tanhanghua-del/oiioii-playbook.git \
 
 ```bash
 # 完整链路：提交 → 轮询 → 下载 → 结构化输出
-python3 scripts/oiioii_task.py run image-text \
+python3 scripts/oiioii_task.py run --kind image-text \
   --prompt "电影感竖构图：橘猫穿复古宇航服漂浮在星云中" \
   --model nanobanana3 --aspect-ratio 3:4 --out ./oiioii-output
 
@@ -92,7 +92,9 @@ python3 scripts/oiioii_task.py download <hogi-uri> --out ./oiioii-output
 python3 scripts/oiioii_task.py cost <hogi-uri>
 ```
 
-`--kind` 取值：`image-text`、`image-edit`、`video-text`、`video-image`、`audio-speech`、`audio-music`。
+`--kind` 是**必填选项**（不是位置参数），写成 `run image-text` 会直接报参数错误。取值：`image-text`、`image-edit`、`video-text`、`video-image`、`audio-speech`、`audio-music`。
+
+**脚本本身的验证状态**（2026-12-09 实测，两个分支都跑过）：成功分支用 `--kind image-text --model nanobanana3`，扣 6 点、余额 54 → 48、产物 2.8 MB 落盘、退出码 0；失败分支用 `--kind video-text --model geminiomni`，终态 `GENAI_MEMBER_ONLY`、退出码 2、未扣点。
 
 **退出码**（便于程序化编排）：
 

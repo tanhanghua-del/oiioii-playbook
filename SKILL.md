@@ -4,7 +4,7 @@ display_name: "OiiOii 实操手册"
 display_name_en: "OiiOii Playbook"
 description: OiiOii（oiioii CLI）生成图片、视频、音频的实操手册，覆盖"提交 → 轮询 → 下载"三段式、会员门槛与禁用清单的区分、错误码排障、点数预算守卫，并附带一键脚本。This skill should be used when the user asks to generate images, video, or audio with OiiOii/oiioii, mentions Oii N 3、文生图、图生图、文生视频、图生视频、hogi、点数、会员专属, or debugs a stuck or failed OiiOii generation task.
 category: media
-version: 1.0.0
+version: 1.0.1
 agent_created: true
 ---
 
@@ -66,11 +66,11 @@ oiioii points balance --json
 
 ```bash
 # 完整链路：提交 → 轮询 → 下载 → 结构化输出
-python3 scripts/oiioii_task.py run image-text \
+python3 scripts/oiioii_task.py run --kind image-text \
   --prompt "电影感竖构图：橘猫穿复古宇航服漂浮在星云中" \
   --model nanobanana3 --aspect-ratio 3:4 --out ./oiioii-output
 
-python3 scripts/oiioii_task.py run video-image \
+python3 scripts/oiioii_task.py run --kind video-image \
   --image hogi://image/xxx.jpg --prompt "镜头缓慢推近，星云翻涌" \
   --model vivixw12 --duration 5 --out ./oiioii-output
 
@@ -80,7 +80,7 @@ python3 scripts/oiioii_task.py download <hogi-uri> --out ./oiioii-output
 python3 scripts/oiioii_task.py cost <hogi-uri>
 ```
 
-`--kind` 取值：`image-text`、`image-edit`、`video-text`、`video-image`、`audio-speech`、`audio-music`。
+`--kind` 是**必填选项**（不是位置参数），写成 `run image-text` 会直接报参数错误。取值：`image-text`、`image-edit`、`video-text`、`video-image`、`audio-speech`、`audio-music`。
 
 脚本行为约定：
 
@@ -88,6 +88,11 @@ python3 scripts/oiioii_task.py cost <hogi-uri>
 - 轮询默认 8 秒一次、上限 900 秒；超时不算失败，退出码 4，任务可能仍在服务端继续，用 `status` 复查后再决定。
 - 失败时打印 `error.code` 与 `error.message`（退出码 2）。`GENAI_MEMBER_ONLY`、`MODEL_CONSTRAINT_VIOLATION` 属确定性失败，**不要重试**。
 - 成功时输出 JSON：`task_id`、`status`、产物本地路径、`points_cost`、余额前后对比。
+
+**验证状态（2026-12-09 实测，两个分支都跑过）**：
+
+- 成功分支：`--kind image-text --model nanobanana3`，扣 6 点，余额 54 → 48，产物 2.8 MB 落盘，退出码 0。
+- 失败分支：`--kind video-text --model geminiomni`，终态 `GENAI_MEMBER_ONLY`，退出码 2，**未扣点**。
 
 ## 选型与预算
 
